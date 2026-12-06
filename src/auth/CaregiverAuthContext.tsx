@@ -1,7 +1,7 @@
 import type { Session, User } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
 import { createContext, type ReactNode, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { isDevelopmentMockMode } from '../api/config';
+import { isDemoMode } from '../api/config';
 import { ApiError } from '../api/errors';
 import { createCaregiverClient } from '../api/caregiverClient';
 import { getSupabaseClient } from './supabase';
@@ -25,7 +25,7 @@ const CaregiverAuthContext = createContext<CaregiverAuthValue | null>(null);
 export function CaregiverAuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const client = useMemo(() => {
-    if (isDevelopmentMockMode) return null;
+    if (isDemoMode) return null;
     try {
       return getSupabaseClient();
     } catch {

@@ -14,14 +14,14 @@ import { GlassSurface } from '../../components/glass/GlassSurface';
 import { useCaregiverPatientContext } from '../../features/caregiver/useCaregiverContext';
 import { useQuery } from '@tanstack/react-query';
 import { adaptMemoryToFamilyMember } from '../../api/adapters/caregiverFamily';
-import { isDevelopmentMockMode } from '../../api/config';
+import { isDemoMode } from '../../api/config';
 import type { FamilyMember } from '../../types';
 import type { CaregiverClient } from '../../api/caregiverClient';
 import type { DevelopmentAccessCodeDto } from '../../api/contracts/caregiver';
 import type { CaregiverContextData } from '../../features/caregiver/loadCaregiverContext';
 
 export function CaregiverFamilyScreen({ onOpenSetup, accessToken, caregiverId }: { onOpenSetup: () => void; accessToken: string | null; caregiverId: string | null }) {
-  if (isDevelopmentMockMode) return <FamilyContent onOpenSetup={onOpenSetup} family={menteMockData.family} patientName={menteMockData.patient.preferredName} live={false} />;
+  if (isDemoMode) return <FamilyContent onOpenSetup={onOpenSetup} family={menteMockData.family} patientName={menteMockData.patient.preferredName} live={false} />;
   return <ConnectedFamily onOpenSetup={onOpenSetup} accessToken={accessToken} caregiverId={caregiverId} />;
 }
 

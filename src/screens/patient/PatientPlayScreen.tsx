@@ -11,7 +11,7 @@ import { patientTheme, spacing } from '../../theme/tokens-enhanced';
 import type { PatientRoute } from '../../types';
 import { GlassSurface } from '../../components/glass/GlassSurface';
 import { adaptMemoryToFamilyMember } from '../../api/adapters/caregiverFamily';
-import { isDevelopmentMockMode } from '../../api/config';
+import { isDemoMode } from '../../api/config';
 import { getOrCreatePatientClientId, usePatientGameWrite, usePatientMemoryQuery, usePatientProfileQuery, useStartPatientGame } from '../../features/patient/usePatientSession';
 import type { MemoryDto, PatientSessionDto } from '../../api/contracts/patient';
 import { useEffect, useRef, useState } from 'react';
@@ -19,7 +19,7 @@ import { patientDeviceStore } from '../../auth/patientDeviceStore';
 import { parsePendingGameWrite, type PendingGameWrite } from '../../features/patient/pendingGameWrite';
 
 export function PatientPlayScreen({ onNavigate, patientToken, onStart }: { onNavigate: (route: PatientRoute) => void; patientToken: string | null; onStart: (session: PatientSessionDto, memories: MemoryDto[]) => void }) {
-  if (isDevelopmentMockMode) return <PatientPlayContent onNavigate={onNavigate} patientName={menteMockData.patient.preferredName} family={menteMockData.family} onStart={() => onNavigate('in-game')} starting={false} />;
+  if (isDemoMode) return <PatientPlayContent onNavigate={onNavigate} patientName={menteMockData.patient.preferredName} family={menteMockData.family} onStart={() => onNavigate('in-game')} starting={false} />;
   return <ConnectedPatientPlay onNavigate={onNavigate} patientToken={patientToken} onStart={onStart} />;
 }
 

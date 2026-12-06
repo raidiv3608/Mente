@@ -7,6 +7,7 @@ declare const process: {
     readonly EXPO_PUBLIC_SUPABASE_URL?: string;
     readonly EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY?: string;
     readonly EXPO_PUBLIC_MENTE_MOCK_MODE?: string;
+    readonly EXPO_PUBLIC_VERCEL_DEMO?: string;
   };
 };
 
@@ -58,4 +59,6 @@ export function getSupabasePublicConfig(): { url: string; publishableKey: string
 }
 
 export const isDevelopmentMockMode = __DEV__ && process.env.EXPO_PUBLIC_MENTE_MOCK_MODE === 'true';
+export const isVercelDemoMode = process.env.EXPO_PUBLIC_VERCEL_DEMO === 'true';
+export const isDemoMode = isDevelopmentMockMode || isVercelDemoMode;
 export const isDevelopmentBuild = __DEV__;

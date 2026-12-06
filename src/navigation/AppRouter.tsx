@@ -16,7 +16,7 @@ import { PatientInGameScreen } from '../screens/patient/PatientInGameScreen';
 import { PatientPlayScreen } from '../screens/patient/PatientPlayScreen';
 import type { AppRole, AppRoute, CaregiverRoute, PatientRoute } from '../types';
 import { useCaregiverAuth } from '../auth/CaregiverAuthContext';
-import { isDevelopmentBuild, isDevelopmentMockMode } from '../api/config';
+import { isDemoMode, isDevelopmentBuild, isVercelDemoMode } from '../api/config';
 import { ConnectedFeatureState } from '../screens/ConnectedFeatureState';
 import { PatientDeviceAccessScreen } from '../screens/patient/PatientDeviceAccessScreen';
 import { patientDeviceStore } from '../auth/patientDeviceStore';
@@ -60,16 +60,16 @@ export function AppRouter() {
   const { state: caregiverAuth, refreshProfile } = useCaregiverAuth();
 
   if (role === 'caregiver') {
-    if (!isDevelopmentMockMode && caregiverAuth.kind === 'loading') {
+    if (!isDemoMode && caregiverAuth.kind === 'loading') {
       return <AppShell role="caregiver" tabs={caregiverTabs} activeRoute="home" onNavigate={() => undefined} onSwitchRole={switchRole} showTabs={false} showPreviewBar={false}><CaregiverLoadingScreen /></AppShell>;
     }
-    if (!isDevelopmentMockMode && caregiverAuth.kind === 'signed-out') {
+    if (!isDemoMode && caregiverAuth.kind === 'signed-out') {
       return <AppShell role="caregiver" tabs={caregiverTabs} activeRoute="home" onNavigate={() => undefined} onSwitchRole={switchRole} showTabs={false} showPreviewBar={false}>{showRegistration ? <CaregiverRegistrationScreen configured={caregiverAuth.configured} onBack={() => setShowRegistration(false)} /> : <CaregiverSignInScreen configured={caregiverAuth.configured} onRegister={() => setShowRegistration(true)} />}</AppShell>;
     }
-    if (!isDevelopmentMockMode && caregiverAuth.kind === 'signed-in' && caregiverAuth.profileStatus === 'checking') {
+    if (!isDemoMode && caregiverAuth.kind === 'signed-in' && caregiverAuth.profileStatus === 'checking') {
       return <AppShell role="caregiver" tabs={caregiverTabs} activeRoute="home" onNavigate={() => undefined} onSwitchRole={switchRole} showTabs={false} showPreviewBar={false}><CaregiverLoadingScreen /></AppShell>;
     }
-    if (!isDevelopmentMockMode && caregiverAuth.kind === 'signed-in' && caregiverAuth.profileStatus === 'missing') {
+    if (!isDemoMode && caregiverAuth.kind === 'signed-in' && caregiverAuth.profileStatus === 'missing') {
       return <AppShell role="caregiver" tabs={caregiverTabs} activeRoute="home" onNavigate={() => undefined} onSwitchRole={switchRole} showTabs={false} showPreviewBar={false}><CaregiverProfileSetupScreen accessToken={caregiverAuth.accessToken} onComplete={() => { void refreshProfile(); }} /></AppShell>;
     }
     const showTabs = isCaregiverTabRoute(route);
@@ -81,10 +81,10 @@ export function AppRouter() {
         onNavigate={(nextRoute) => { if (isCaregiverTabRoute(nextRoute as AppRoute)) navigateCaregiver(nextRoute as CaregiverRoute); }}
         onSwitchRole={switchRole}
         showTabs={showTabs}
-        showPreviewBar={shouldShowRoleSwitcher({ isDevelopmentBuild, showTabs })}
+        showPreviewBar={shouldShowRoleSwitcher({ isDevelopmentBuild: isDevelopmentBuild || isVercelDemoMode, showTabs })}
       >
-        {route === 'home' && caregiverAuth.kind === 'signed-in' ? <CaregiverHomeScreen onNavigate={navigateCaregiver} accessToken={caregiverAuth.accessToken} caregiverId={caregiverAuth.user.id} /> : null}
-        {route === 'home' && isDevelopmentMockMode ? <CaregiverHomeScreen onNavigate={navigateCaregiver} accessToken={null} caregiverId={null} /> : null}
+        {route === 'home' && caregiverAuth.kind === 'signed-in' && !isDemoMode ? <CaregiverHomeScreen onNavigate={navigateCaregiver} accessToken={caregiverAuth.accessToken} caregiverId={caregiverAuth.user.id} /> : null}
+        {route === 'home' && isDemoMode ? <CaregiverHomeScreen onNavigate={navigateCaregiver} accessToken={null} caregiverId={null} /> : null}
         {route === 'history' ? <CaregiverHistoryScreen caregiverId={caregiverAuth.kind === 'signed-in' ? caregiverAuth.user.id : null} accessToken={caregiverAuth.kind === 'signed-in' ? caregiverAuth.accessToken : null} /> : null}
         {route === 'family' ? <CaregiverFamilyScreen onOpenSetup={() => navigateCaregiver('setup')} caregiverId={caregiverAuth.kind === 'signed-in' ? caregiverAuth.user.id : null} accessToken={caregiverAuth.kind === 'signed-in' ? caregiverAuth.accessToken : null} /> : null}
         {route === 'settings' ? <CaregiverSettingsScreen onOpenSetup={() => navigateCaregiver('setup')} onSwitchRole={switchRole} caregiverId={caregiverAuth.kind === 'signed-in' ? caregiverAuth.user.id : null} accessToken={caregiverAuth.kind === 'signed-in' ? caregiverAuth.accessToken : null} /> : null}
@@ -93,9 +93,9 @@ export function AppRouter() {
     );
   }
 
-  if (!isDevelopmentMockMode && patientDeviceLoading) return <AppShell role="patient" tabs={patientTabs} activeRoute="play" onNavigate={() => undefined} onSwitchRole={switchRole} showTabs={false} showPreviewBar={isDevelopmentBuild}><ConnectedFeatureState role="patient" title="Preparing this device" body="Checking whether this device is connected to a family…" /></AppShell>;
-  if (!isDevelopmentMockMode && patientDeviceError) return <AppShell role="patient" tabs={patientTabs} activeRoute="play" onNavigate={() => undefined} onSwitchRole={switchRole} showTabs={false} showPreviewBar={isDevelopmentBuild}><ConnectedFeatureState role="patient" title="Device Error" body="There was a problem preparing this device. Please restart the app or contact your caregiver." /></AppShell>;
-  if (!isDevelopmentMockMode && !patientToken) return <AppShell role="patient" tabs={patientTabs} activeRoute="play" onNavigate={() => undefined} onSwitchRole={switchRole} showTabs={false} showPreviewBar={isDevelopmentBuild}><PatientDeviceAccessScreen onBound={() => { void patientDeviceStore.getToken().then(setPatientToken); }} /></AppShell>;
+  if (!isDemoMode && patientDeviceLoading) return <AppShell role="patient" tabs={patientTabs} activeRoute="play" onNavigate={() => undefined} onSwitchRole={switchRole} showTabs={false} showPreviewBar={isDevelopmentBuild}><ConnectedFeatureState role="patient" title="Preparing this device" body="Checking whether this device is connected to a family…" /></AppShell>;
+  if (!isDemoMode && patientDeviceError) return <AppShell role="patient" tabs={patientTabs} activeRoute="play" onNavigate={() => undefined} onSwitchRole={switchRole} showTabs={false} showPreviewBar={isDevelopmentBuild}><ConnectedFeatureState role="patient" title="Device Error" body="There was a problem preparing this device. Please restart the app or contact your caregiver." /></AppShell>;
+  if (!isDemoMode && !patientToken) return <AppShell role="patient" tabs={patientTabs} activeRoute="play" onNavigate={() => undefined} onSwitchRole={switchRole} showTabs={false} showPreviewBar={isDevelopmentBuild}><PatientDeviceAccessScreen onBound={() => { void patientDeviceStore.getToken().then(setPatientToken); }} /></AppShell>;
 
   const showTabs = isPatientTabRoute(route) && !hidesPatientTabs(route);
   return (
@@ -106,13 +106,13 @@ export function AppRouter() {
       onNavigate={(nextRoute) => { if (isPatientTabRoute(nextRoute as AppRoute)) navigatePatient(nextRoute as PatientRoute); }}
       onSwitchRole={switchRole}
       showTabs={showTabs}
-      showPreviewBar={shouldShowRoleSwitcher({ isDevelopmentBuild, showTabs })}
+      showPreviewBar={shouldShowRoleSwitcher({ isDevelopmentBuild: isDevelopmentBuild || isVercelDemoMode, showTabs })}
     >
       {route === 'play' ? <PatientPlayScreen onNavigate={navigatePatient} patientToken={patientToken} onStart={(session, memories) => { setActiveGame({ patientToken, session, memories }); navigatePatient('in-game'); }} /> : null}
       {route === 'family' ? <PatientFamilyScreen patientToken={patientToken} /> : null}
       {route === 'help' ? <PatientHelpScreen onNavigate={navigatePatient} /> : null}
       {route === 'in-game' ? <PatientInGameScreen session={activeGame?.patientToken === patientToken ? activeGame.session : null} memories={activeGame?.patientToken === patientToken ? activeGame.memories : []} patientToken={patientToken} onComplete={() => navigatePatient('complete')} onExit={() => { setActiveGame(null); navigatePatient('play'); }} /> : null}
-      {route === 'complete' ? <PatientCompleteScreen familyNames={isDevelopmentMockMode ? menteMockData.family.map(({ name }) => name) : activeGame?.patientToken === patientToken ? activeGame.memories.map(adaptMemoryToFamilyMember).map(({ name }) => name) : []} onReturnToPlay={() => { setActiveGame(null); navigatePatient('play'); }} onFamily={() => navigatePatient('family')} /> : null}
+      {route === 'complete' ? <PatientCompleteScreen familyNames={isDemoMode ? menteMockData.family.map(({ name }) => name) : activeGame?.patientToken === patientToken ? activeGame.memories.map(adaptMemoryToFamilyMember).map(({ name }) => name) : []} onReturnToPlay={() => { setActiveGame(null); navigatePatient('play'); }} onFamily={() => navigatePatient('family')} /> : null}
     </AppShell>
   );
 }

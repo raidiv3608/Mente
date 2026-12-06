@@ -9,14 +9,14 @@ import { menteMockData } from '../../data/mockData';
 import { patientTheme, spacing } from '../../theme/tokens-enhanced';
 import { GlassSurface } from '../../components/glass/GlassSurface';
 import { adaptMemoryToFamilyMember } from '../../api/adapters/caregiverFamily';
-import { isDevelopmentMockMode } from '../../api/config';
+import { isDemoMode } from '../../api/config';
 import { usePatientMemoryQuery } from '../../features/patient/usePatientSession';
 import type { FamilyMember } from '../../types';
 import { FamilyTreeGame } from '../../features/patient/components/FamilyTreeGame';
 import { MemoryGallery } from '../../features/patient/components/MemoryGallery';
 
 export function PatientFamilyScreen({ patientToken = null }: { patientToken?: string | null }) {
-  if (isDevelopmentMockMode) return <PatientFamilyContent family={menteMockData.family} />;
+  if (isDemoMode) return <PatientFamilyContent family={menteMockData.family} />;
   return <ConnectedPatientFamily patientToken={patientToken} />;
 }
 

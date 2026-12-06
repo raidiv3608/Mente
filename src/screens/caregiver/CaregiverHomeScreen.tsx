@@ -18,14 +18,14 @@ import { useCaregiverOverview } from '../../features/caregiver/useCaregiverOverv
 import { CaregiverLoadingScreen, CaregiverProfileSetupScreen } from './CaregiverAccessScreen';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { createCaregiverClient } from '../../api/caregiverClient';
-import { isDevelopmentMockMode } from '../../api/config';
+import { isDemoMode } from '../../api/config';
 
 export function CaregiverHomeScreen({ onNavigate, accessToken, caregiverId }: { onNavigate: (route: CaregiverRoute) => void; accessToken: string | null; caregiverId: string | null }) {
   const [checkInNoted, setCheckInNoted] = useState(false);
   const [acknowledgementError, setAcknowledgementError] = useState<string | null>(null);
   const queryClient = useQueryClient();
   const client = useMemo(() => {
-    if (!accessToken || isDevelopmentMockMode) return null;
+    if (!accessToken || isDemoMode) return null;
     try { return createCaregiverClient(accessToken); } catch { return null; }
   }, [accessToken]);
   const acknowledge = useMutation({

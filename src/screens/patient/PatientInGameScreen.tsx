@@ -9,7 +9,7 @@ import { getNextPromptIndex } from '../../navigation/interaction';
 import { patientTheme, spacing } from '../../theme/tokens-enhanced';
 import { GlassSurface } from '../../components/glass/GlassSurface';
 import { adaptPatientMemoryToPrompt } from '../../api/adapters/caregiverFamily';
-import { isDevelopmentMockMode } from '../../api/config';
+import { isDemoMode } from '../../api/config';
 import type { GameMetricDto, MemoryDto, PatientSessionDto } from '../../api/contracts/patient';
 import { patientDeviceStore } from '../../auth/patientDeviceStore';
 import { createSkippedGameMetric, usePatientGameWrite } from '../../features/patient/usePatientSession';
@@ -22,7 +22,7 @@ export function PatientInGameScreen({ onComplete, onExit, patientToken = null, s
   const [failedFinalize, setFailedFinalize] = useState<{ status: 'COMPLETED' | 'EARLY_TERMINATED'; terminationReason?: string } | null>(null);
   const [failedMetric, setFailedMetric] = useState<{ promptIndex: number; payload: GameMetricDto } | null>(null);
   const { metric, finalize } = usePatientGameWrite(patientToken);
-  const prompts = isDevelopmentMockMode ? menteMockData.prompts : memories.map(adaptPatientMemoryToPrompt);
+  const prompts = isDemoMode ? menteMockData.prompts : memories.map(adaptPatientMemoryToPrompt);
   const prompt = prompts[promptIndex];
 
   if (!prompt) return <ScreenScroll theme="patient"><SoftPanel theme="patient" style={styles.messagePanel}><Text style={styles.messageText}>There are no familiar moments ready right now. You can return whenever it feels right.</Text></SoftPanel></ScreenScroll>;
@@ -32,7 +32,7 @@ export function PatientInGameScreen({ onComplete, onExit, patientToken = null, s
   };
 
   const finish = async (status: 'COMPLETED' | 'EARLY_TERMINATED', terminationReason?: string) => {
-    if (isDevelopmentMockMode || !session) { onComplete(); return; }
+    if (isDemoMode || !session) { onComplete(); return; }
     const payload = { status, termination_reason: terminationReason, metadata_json: { source: 'patient-app' } } as const;
     setWriteError(null);
     setFailedFinalize(null);
@@ -59,7 +59,7 @@ export function PatientInGameScreen({ onComplete, onExit, patientToken = null, s
   };
 
   const saveSkip = async (payload: GameMetricDto, fromPromptIndex: number) => {
-    if (isDevelopmentMockMode || !session) {
+    if (isDemoMode || !session) {
       await advanceAfterSkip(fromPromptIndex);
       return;
     }

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { adaptCaregiverOverview, type CaregiverOverviewViewModel } from '../../api/adapters/caregiverOverview';
 import { createCaregiverClient } from '../../api/caregiverClient';
-import { isDevelopmentMockMode } from '../../api/config';
+import { isDemoMode } from '../../api/config';
 import { ApiError } from '../../api/errors';
 import { menteMockData } from '../../data/mockData';
 import { caregiverContextKey } from './useCaregiverContext';
@@ -18,7 +18,7 @@ export type CaregiverOverviewState =
 
 export function useCaregiverOverview(accessToken: string | null, caregiverId: string | null): CaregiverOverviewState {
   const client = useMemo(() => {
-    if (!accessToken || isDevelopmentMockMode) return null;
+    if (!accessToken || isDemoMode) return null;
     try {
       return createCaregiverClient(accessToken);
     } catch {
@@ -39,7 +39,7 @@ export function useCaregiverOverview(accessToken: string | null, caregiverId: st
     staleTime: 60_000,
   });
 
-  if (isDevelopmentMockMode) return { kind: 'mock', data: menteMockData };
+  if (isDemoMode) return { kind: 'mock', data: menteMockData };
   if (!accessToken) return { kind: 'loading' };
   const retry = () => { void context.refetch(); if (patientId) void overview.refetch(); };
   const error = getApiError(context.error) ?? getApiError(overview.error);

@@ -6,7 +6,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Input } from 'tamagui';
 import { z } from 'zod';
 import { createCaregiverClient } from '../../api/caregiverClient';
-import { isDevelopmentMockMode } from '../../api/config';
+import { isDemoMode } from '../../api/config';
 import { ApiError } from '../../api/errors';
 import { MenteButton, TextButton } from '../../components/Button';
 import { SurfaceCard, SoftPanel } from '../../components/Card';
@@ -29,7 +29,7 @@ const setupSchema = z.object({
 type SetupValues = z.infer<typeof setupSchema>;
 
 export function CaregiverSetupScreen({ onBack, onSaved, caregiverId, accessToken }: { onBack: () => void; onSaved: () => void; caregiverId: string | null; accessToken: string | null }) {
-  if (isDevelopmentMockMode) return <SetupState title="Preview setup" body="Development preview does not create a family or patient record." onBack={onBack} />;
+  if (isDemoMode) return <SetupState title="Preview setup" body="Development preview does not create a family or patient record." onBack={onBack} />;
   if (!caregiverId || !accessToken) return <SetupState title="Caregiver sign-in required" body="Sign in with a caregiver account before creating a family profile." onBack={onBack} />;
   return <ConnectedSetup onBack={onBack} onSaved={onSaved} caregiverId={caregiverId} accessToken={accessToken} />;
 }

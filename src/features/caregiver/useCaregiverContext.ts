@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { createCaregiverClient, type CaregiverClient } from '../../api/caregiverClient';
-import { isDevelopmentMockMode } from '../../api/config';
+import { isDemoMode } from '../../api/config';
 import { ApiError } from '../../api/errors';
 import type { FamilyDto, PatientDto } from '../../api/contracts/caregiver';
 import { loadCaregiverContext } from './loadCaregiverContext';
@@ -29,7 +29,7 @@ export function caregiverContextKey(caregiverId: string) {
 
 export function useCaregiverPatientContext(accessToken: string | null, caregiverId: string | null): CaregiverContextState {
   const clientResult = useMemo(() => {
-    if (!accessToken || isDevelopmentMockMode) return { client: null, error: null as ApiError | null };
+    if (!accessToken || isDemoMode) return { client: null, error: null as ApiError | null };
     try { return { client: createCaregiverClient(accessToken), error: null as ApiError | null }; }
     catch (error) { return { client: null, error: error instanceof ApiError ? error : new ApiError({ kind: 'configuration', message: 'Mente is not configured for live data.' }) }; }
   }, [accessToken]);

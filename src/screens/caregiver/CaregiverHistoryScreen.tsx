@@ -13,7 +13,7 @@ import type { CognitiveSession, SessionSource, TrendAssessment } from '../../typ
 import { useCaregiverPatientContext } from '../../features/caregiver/useCaregiverContext';
 import { useQuery } from '@tanstack/react-query';
 import { adaptCaregiverSession, adaptCaregiverOverview } from '../../api/adapters/caregiverOverview';
-import { isDevelopmentMockMode } from '../../api/config';
+import { isDemoMode } from '../../api/config';
 import { menteMockData } from '../../data/mockData';
 
 type HistoryFilter = 'all' | SessionSource;
@@ -28,7 +28,7 @@ export function CaregiverHistoryScreen({ accessToken, caregiverId }: { accessTok
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [expandedId, setExpandedId] = useState<string | null>(null);
   const context = useCaregiverPatientContext(accessToken, caregiverId);
-  if (isDevelopmentMockMode) return <HistoryContent sessions={menteMockData.sessions.filter((session) => filter === 'all' || session.source === filter)} trend={menteMockData.trend} filter={filter} setFilter={setFilter} expandedId={expandedId} setExpandedId={setExpandedId} />;
+  if (isDemoMode) return <HistoryContent sessions={menteMockData.sessions.filter((session) => filter === 'all' || session.source === filter)} trend={menteMockData.trend} filter={filter} setFilter={setFilter} expandedId={expandedId} setExpandedId={setExpandedId} />;
   if (context.kind === 'loading') return <HistoryState title="Loading activity" body="Loading saved family activity…" />;
   if (context.kind === 'empty') return <HistoryState title="No activity yet" body="Add a family and a person before reviewing activity." actionLabel="Try again" onAction={context.retry} />;
   if (context.kind === 'error') return <HistoryState title="Activity is unavailable" body={context.error.message} actionLabel="Retry" onAction={context.retry} />;
